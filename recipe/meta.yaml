@@ -20,8 +20,13 @@ source:
     - patches/0004-windows-fixes.patch                          # [win]
     - patches/0005-win32-Disable-staticopen-stuff.patch         # [win]
     - patches/0006-win32-Define-GCC_FALLTHROUGH.patch           # [win]
+    # GCC >=14 (implicit declarations); upstream cyrusimap/cyrus-sasl@266f0acf7f5e
+    - patches/0007-Fix-time.h-check.patch                       # [unix]
+    # GCC >=15 (C23); upstream cyrusimap/cyrus-sasl@e256dd0cc6 plus md5.c fixes, as backported to 2.1.28 by Fedora:
+    # https://src.fedoraproject.org/rpms/cyrus-sasl/blob/388b80c6a8f93667587b4ac2e7992d0aa1c431f9/f/cyrus-sasl-2.1.28-gcc15.patch
+    - patches/0008-Add-compatibility-for-gcc-15.patch           # [unix]
 build:
-  number: 1
+  number: 2
   missing_dso_whitelist:   # [osx]
     - /usr/lib/libresolv.9.dylib  # [osx]
     - /usr/lib/libpam.2.dylib     # [osx]
@@ -37,7 +42,7 @@ requirements:
     - {{ compiler('c') }}
     - {{ compiler('cxx') }}
     - libtool  # [unix]
-    - pkg-config  # [unix]
+    - pkgconf  # [unix]
     - automake  # [unix]
     - autoconf  # [unix]
     - make  # [unix]
@@ -83,7 +88,6 @@ extra:
   recipe-maintainers:
     - mariusvniekerk
     - martindurant
-    - mingwandroid
     - wesm
     - StephenSmith25
     - h-vetinari
