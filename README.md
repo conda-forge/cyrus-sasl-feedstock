@@ -10,7 +10,6 @@ Package license: BSD-3-Clause-Attribution
 Summary: This is the Cyrus SASL API implementation. It can be used on the client or server side to provide
 authentication and authorization services. See RFC 4422 for more information.
 
-
 Development: https://github.com/cyrusimap/cyrus-sasl
 
 Documentation: https://www.cyrusimap.org/sasl/
@@ -19,7 +18,6 @@ Simple Authentication and Security Layer (SASL) is a specification that describe
 authentication mechanisms can be plugged into an application protocol on the wire. Cyrus
 SASL is an implementation of SASL that makes it easy for application developers to integrate
 authentication mechanisms into their application in a generic way.
-
 
 Current build status
 ====================

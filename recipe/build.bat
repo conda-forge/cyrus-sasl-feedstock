@@ -41,7 +41,6 @@ pushd plugins
   if not exist plain_init.c bash -lc "./makeinit.sh plain_init.c"
   if not exist sasldb_init.c bash -lc "./makeinit.sh sasldb_init.c"
   if not exist sql_init.c bash -lc "./makeinit.sh sql_init.c"
-  if not exist srp_init.c bash -lc "./makeinit.sh srp_init.c"
   if not exist gs2_init.c bash -lc "./makeinit.sh gs2_init.c"
 popd
 :skip_makeinit
@@ -60,7 +59,7 @@ nmake /f NTMakefile ^
         NTLM=1 ^
         GSSAPI=MIT ^
         SQL=SQLITE3 ^
-        SRP=1 ^
+        SRP=0 ^
         OTP=1 ^
         install
 
