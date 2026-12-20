@@ -84,18 +84,23 @@ requirements:
     - ${{ pin_subpackage('cyrus-sasl') }}
 
 tests:
-  - script:
-      - echo "DONE"
-      - if: win
-        then:
-          - if not exist %LIBRARY_LIB%\\libsasl.lib exit 1
-          - if not exist "%LIBRARY_BIN%\\sasl2" exit 1
-          - if exist "%LIBRARY_BIN%\\saslSRP.dll" exit 1
-          - if exist "%LIBRARY_BIN%\\sasl2\\saslSRP.dll" exit 1
-      - if: unix
-        then:
-          - test -d "$PREFIX/lib/sasl2"
-          - test -z "$(find "$PREFIX/lib/sasl2" -iname '*srp*' -print)"
+  - package_contents:
+      lib:
+        - if: unix
+          then: sasl2
+          else: libsasl
+      files:
+        exists:
+          # a folder full of libraries
+          - if: unix
+            then: lib/sasl2/*
+            else: Library/bin/sasl2/*
+        not_exists:
+          - if: unix
+            then: lib/sasl2/*srp*
+            else:
+              - Library/bin/saslSRP.dll
+              - Library/bin/sasl2/saslSRP.dll
 
 about:
   license: BSD-3-Clause-Attribution
