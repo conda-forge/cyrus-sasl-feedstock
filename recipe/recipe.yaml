@@ -1,0 +1,126 @@
+schema_version: 1
+
+context:
+  name: cyrus-sasl
+  version: "2.1.28"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  # The source releases are strange.  Lets use the tagged source tarball instead
+  # - url: https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-${{ version }}/cyrus-sasl-${{ version }}.tar.gz
+  #   sha256: 26866b1549b00ffd020f188a43c258017fa1c382b3ddadd8201536f72efb05d5
+  # - url: ftp://ftp.cyrusimap.org/cyrus-sasl/${{ name }}-${{ version }}.tar.gz
+  url: https://github.com/cyrusimap/cyrus-sasl/archive/cyrus-sasl-${{ version }}.tar.gz
+  sha256: 3e38933a30b9ce183a5488b4f6a5937a702549cde0d3287903d80968ad4ec341
+  patches:
+    - if: build_platform != target_platform
+      then: patches/0001-patch-for-osx-arm-migration.patch
+    - if: win
+      then:
+        - patches/0002-Include-stddef-in-sasl.h-for-size_t.patch
+        - patches/0003-adjust-Makefile.am-files-for-osx.patch
+        - patches/0004-windows-fixes.patch
+        - patches/0005-win32-Disable-staticopen-stuff.patch
+        - patches/0006-win32-Define-GCC_FALLTHROUGH.patch
+    - if: unix
+      then:
+        # GCC >=14 (implicit declarations); upstream cyrusimap/cyrus-sasl@266f0acf7f5e
+        - patches/0007-Fix-time.h-check.patch
+        # GCC >=15 (C23); upstream cyrusimap/cyrus-sasl@e256dd0cc6 plus md5.c fixes, as backported to 2.1.28 by Fedora:
+        # https://src.fedoraproject.org/rpms/cyrus-sasl/blob/388b80c6a8f93667587b4ac2e7992d0aa1c431f9/f/cyrus-sasl-2.1.28-gcc15.patch
+        - patches/0008-Add-compatibility-for-gcc-15.patch
+
+build:
+  number: 3
+  dynamic_linking:
+    missing_dso_allowlist:
+      - if: osx
+        then:
+          - /usr/lib/libresolv.9.dylib
+          - /usr/lib/libpam.2.dylib
+
+requirements:
+  build:
+    - ${{ stdlib('c') }}
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - if: unix
+      then:
+        - libtool
+        - pkgconf
+        - automake
+        - autoconf
+        - make
+        - groff
+      else:
+        - m2-bash
+        - m2-patch
+        - m2-gcc-libs
+  host:
+    - openssl
+    - if: linux
+      then: libxcrypt
+    - if: unix
+      then:
+        - krb5
+        - libntlm
+      else:
+        - ldap3
+        - libdb 6.2.*
+        - sqlite
+  run:
+    - krb5
+    - openssl
+    - if: unix
+      then: libntlm
+      else: libdb
+  run_exports:
+    # https://abi-laboratory.pro/tracker/timeline/cyrus-sasl/
+    # SONAME was changed once in a patch release but it was 6 years ago so
+    # giving them the benefit of the doubt that it was a one-off mistake.
+    - ${{ pin_subpackage('cyrus-sasl') }}
+
+tests:
+  - package_contents:
+      lib:
+        - if: unix
+          then: sasl2
+          else: libsasl
+      files:
+        exists:
+          # a folder full of libraries
+          - if: unix
+            then: lib/sasl2/*
+            else: Library/bin/sasl2/*
+        not_exists:
+          - if: unix
+            then: lib/sasl2/*srp*
+            else:
+              - Library/bin/saslSRP.dll
+              - Library/bin/sasl2/saslSRP.dll
+
+about:
+  license: BSD-3-Clause-Attribution
+  license_file: COPYING
+  summary: |
+    This is the Cyrus SASL API implementation. It can be used on the client or server side to provide
+    authentication and authorization services. See RFC 4422 for more information.
+  description: |
+    Simple Authentication and Security Layer (SASL) is a specification that describes how
+    authentication mechanisms can be plugged into an application protocol on the wire. Cyrus
+    SASL is an implementation of SASL that makes it easy for application developers to integrate
+    authentication mechanisms into their application in a generic way.
+  homepage: https://www.cyrusimap.org/sasl/
+  repository: https://github.com/cyrusimap/cyrus-sasl
+  documentation: https://www.cyrusimap.org/sasl/
+
+extra:
+  recipe-maintainers:
+    - mariusvniekerk
+    - martindurant
+    - wesm
+    - StephenSmith25
+    - h-vetinari

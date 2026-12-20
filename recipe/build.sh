@@ -42,6 +42,7 @@ autoreconf -vfi
             --with-configdir=${PREFIX}/etc/sasl2  \
             --with-openssl=${PREFIX}              \
             --disable-dependency-tracking         \
+            --disable-srp                         \
             ${DISABLE_MACOS_FRAMEWORK} || { cat config.log; exit 1; }
 cat config.log
 # Parallel builds fail frequently.
